@@ -1,0 +1,47 @@
+
+name: Construir APK Mi Bebe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Preparar proyecto
+        run: |
+          unzip -o Mi_Bebe_Proyecto_Android.zip
+          cd mi_bebe_android
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Preparar Gradle
+        run: chmod +x mi_bebe_android/android/gradlew
+
+      - name: Compilar APK
+        working-directory: mi_bebe_android/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Entregar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mi-Bebe-APK
+          path: mi_bebe_android/android/app/build/outputs/apk/debug/app-debug.apk
